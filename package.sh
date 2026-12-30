@@ -13,6 +13,8 @@ for platform in "$@"; do
     || { grep -E "error:|fatal|Undefined|ld:" build-$platform.log | sort -u | head -60; tail -30 build-$platform.log; exit 1; }
   k=stage/$platform/OrcinusKit.framework; rm -rf stage/$platform; mkdir -p stage/$platform
   cp -R "build/Build/Products/Release-$sdk/OrcinusKit.framework" $k
+  # Xcode leaves the packages' resources to the app; they look for them beside their code, which is here.
+  cp -R build/Build/Products/Release-$sdk/*.bundle $k/; ls -d $k/*.bundle
   # Objective-C is the whole interface; English is the only language of the app around it.
   rm -rf $k/Modules $k/Frameworks $k/_CodeSignature; mkdir $k/Modules
   printf 'framework module OrcinusKit {\n  header "OrcinusKit-Swift.h"\n  requires objc\n  export *\n}\n' > $k/Modules/module.modulemap

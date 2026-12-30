@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Opens a model in the slicer the way an app would, and keeps what Print hands over in Documents.
 @main struct HostApp: App {
-    @State private var printed = "", shown = false
+    @State private var printed = ""
 
     var body: some Scene {
         WindowGroup {
