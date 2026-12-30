@@ -127,6 +127,16 @@ edit("scripts/copy-orca-resources.py", ("                files.add(os.path.relpa
                 files.add(relative)
 """))
 
+# Expressions Xcode 26.6 gives up on.
+edit("feature/project/Sources/ProjectScreen.swift",
+     ("        let groups = [\n            (catalog.translate(\"BOM\")", "        let groups: [(String, [AuxiliaryFile])] = [\n            (catalog.translate(\"BOM\")"),
+     ("""        Text(catalog.translate("Accessories") + " (" + String(groups.reduce(0) { $0 + $1.1.count }) + ")")
+""", """        let total: Int = groups.reduce(0) { (sum: Int, group: (String, [AuxiliaryFile])) -> Int in sum + group.1.count }
+        let heading: String = "\\(catalog.translate("Accessories")) (\\(total))"
+        Text(heading)
+"""),
+     ("            Text(title + \" (\" + String(files.count) + \")\")", "            Text(verbatim: \"\\(title) (\\(files.count))\")"))
+
 # The project: a framework, and an app to try it in.
 shutil.copy(here / "project.yml", root / "project.yml")
 for d in ["Host", "UITests"]: shutil.copytree(here / d, root / "Kit" / d, dirs_exist_ok=True)

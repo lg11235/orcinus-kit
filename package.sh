@@ -9,7 +9,7 @@ args=()
 for platform in "$@"; do
   case $platform in simulator) sdk=iphonesimulator;; device) sdk=iphoneos;; esac
   xcodebuild -project OrcinusKit.xcodeproj -scheme OrcinusKit -configuration Release -sdk $sdk -destination "generic/platform=iOS$([ $platform = simulator ] && echo ' Simulator' || true)" \
-    -derivedDataPath build -skipMacroValidation ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build > build-$platform.log 2>&1 \
+    -derivedDataPath build -skipMacroValidation ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -IDEBuildingContinueBuildingAfterErrors=YES build > build-$platform.log 2>&1 \
     || { grep -E "error:|fatal|Undefined|ld:" build-$platform.log | sort -u | head -60; tail -30 build-$platform.log; exit 1; }
   k=stage/$platform/OrcinusKit.framework; rm -rf stage/$platform; mkdir -p stage/$platform
   cp -R "build/Build/Products/Release-$sdk/OrcinusKit.framework" $k
