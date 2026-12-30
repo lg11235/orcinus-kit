@@ -46,6 +46,23 @@ final class HostUITests: XCTestCase {
         sleep(2); shot("two-7-home")
     }
 
+    @MainActor func testGenericSpools() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["Open cube with generic spools"].tap()
+        forget(app)
+        slice(app, "generic")
+        tap(app.buttons["Print"], 60)
+        let printed = app.staticTexts["printed"]
+        XCTAssertTrue(printed.waitForExistence(timeout: 90))
+        wait("label BEGINSWITH 'Printed'", printed, 60)
+        print("HOST SAYS \(printed.label.replacingOccurrences(of: "\n", with: " / "))")
+        XCTAssertFalse(printed.label.contains("No preset"))
+        XCTAssertTrue(printed.label.contains("Generic PETG #000000, Generic PLA #FFFFFF, Generic PLA #101010"))
+        XCTAssertTrue(printed.label.contains("PETG_"))   // the exported file's name says what it prints in
+    }
+
     @MainActor func testSupports() throws {
         continueAfterFailure = false
         let app = XCUIApplication()

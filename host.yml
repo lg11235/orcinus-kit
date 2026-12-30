@@ -24,6 +24,11 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         OTHER_LDFLAGS: "$(inherited) -Wl,-stack_size,0x800000"
         ENABLE_DEBUG_DYLIB: NO
+    info:
+      path: Host/Info.plist
+      properties:
+        UILaunchScreen: {}
+        BGTaskSchedulerPermittedIdentifiers: ["$(PRODUCT_BUNDLE_IDENTIFIER).slicing.*"]
   HostUITests:
     type: bundle.ui-testing
     platform: iOS
