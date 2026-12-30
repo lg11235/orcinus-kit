@@ -17,7 +17,8 @@ for platform in "$@"; do
   cp -R build/Build/Products/Release-$sdk/*.bundle $k/; ls -d $k/*.bundle
   # Objective-C is the whole interface; English is the only language of the app around it.
   rm -rf $k/Modules $k/Frameworks $k/_CodeSignature; mkdir $k/Modules
-  printf 'framework module OrcinusKit {\n  header "OrcinusKit-Swift.h"\n  requires objc\n  export *\n}\n' > $k/Modules/module.modulemap
+  rm $k/Headers/*; cp Kit/OrcinusKit.h $k/Headers/
+  printf 'framework module OrcinusKit {\n  header "OrcinusKit.h"\n  export *\n}\n' > $k/Modules/module.modulemap
   find $k -name '*.lproj' ! -name 'en.lproj' ! -name 'Base.lproj' -prune -exec rm -rf {} +
   strip -x -S $k/OrcinusKit
   args+=(-framework "$PWD/$k")
@@ -25,5 +26,5 @@ done
 xcodebuild -create-xcframework "${args[@]}" -output $out/OrcinusKit.xcframework
 cp -R slicing/Frameworks/OrcaEngine.xcframework $out/
 for f in $out/OrcinusKit.xcframework/*/OrcinusKit.framework; do
-  echo "== $f"; du -sh "$f"; ls "$f"; du -sh "$f"/* | sort -h | tail -8; find "$f" -name '*.bundle' -maxdepth 2; xcrun otool -L "$f/OrcinusKit" | grep -v /System/ | head; cat "$f/Headers/OrcinusKit-Swift.h" | grep -A40 "@interface" || true
+  echo "== $f"; du -sh "$f"; ls "$f"; du -sh "$f"/* | sort -h | tail -8; find "$f" -name '*.bundle' -maxdepth 2; xcrun otool -L "$f/OrcinusKit" | grep -v /System/ | head; xcrun nm -gU "$f/OrcinusKit" | grep "_OBJC_CLASS_\$_OK"
 done

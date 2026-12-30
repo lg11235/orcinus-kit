@@ -75,31 +75,6 @@ targets:
           /usr/bin/python3 -I "$SRCROOT/scripts/copy-orca-resources.py" "$SRCROOT/upstream/OrcaSlicer/resources" "$out/resources"
           /usr/bin/python3 -I "$SRCROOT/scripts/prepare-orca-texts.py" "$SRCROOT/upstream/OrcaSlicer" "$out"
           find "$out/i18n" -name '*.po' ! -name 'en.po' -delete
-  # An app around the framework as the real one is: it uses the packaged frameworks alone (package.sh).
-  Host:
-    type: application
-    platform: iOS
-    sources:
-      - { path: Kit/Host, excludes: ["*.plist"] }
-    dependencies:
-      - { framework: Kit/Frameworks/OrcinusKit.xcframework, embed: true }
-      - { framework: Kit/Frameworks/OrcaEngine.xcframework, embed: true, link: false }
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.lg11235.OrcinusHost
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        OTHER_LDFLAGS: "$(inherited) -Wl,-stack_size,0x800000"
-        ENABLE_DEBUG_DYLIB: NO
-  HostUITests:
-    type: bundle.ui-testing
-    platform: iOS
-    sources: [Kit/UITests]
-    dependencies: [{ target: Host }]
-    settings:
-      base: { TEST_TARGET_NAME: Host, PRODUCT_BUNDLE_IDENTIFIER: io.github.lg11235.OrcinusHost.uitests }
 schemes:
   OrcinusKit:
     build: { targets: { OrcinusKit: all } }
-  Host:
-    build: { targets: { Host: all, HostUITests: [test] } }
-    test: { targets: [HostUITests] }

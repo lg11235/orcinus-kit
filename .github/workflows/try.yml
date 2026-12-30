@@ -1,0 +1,25 @@
+name: try
+# Tries the simulator framework an earlier run of kit built, with the test app as it is now.
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: "The run of kit", required: true }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  try:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: frameworks-simulator, run-id: "${{ inputs.run }}", github-token: "${{ github.token }}" }
+      - run: |
+          unzip -q OrcinusKit.zip -d Frameworks
+          k=$(echo Frameworks/OrcinusKit.xcframework/*/OrcinusKit.framework); rm $k/Headers/*; cp Kit/OrcinusKit.h $k/Headers/
+          printf 'framework module OrcinusKit {\n  header "OrcinusKit.h"\n  export *\n}\n' > $k/Modules/module.modulemap
+          ./try.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: "shots\ncrashes", retention-days: 14 }

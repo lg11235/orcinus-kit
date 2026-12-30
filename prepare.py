@@ -137,7 +137,9 @@ edit("feature/project/Sources/ProjectScreen.swift",
 """),
      ("            Text(title + \" (\" + String(files.count) + \")\")", "            Text(verbatim: \"\\(title) (\\(files.count))\")"))
 
-# The project: a framework, and an app to try it in.
+# The project and the framework's interface.
 shutil.copy(here / "project.yml", root / "project.yml")
-for d in ["Host", "UITests"]: shutil.copytree(here / d, root / "Kit" / d, dirs_exist_ok=True)
+(root / "Kit/Host").mkdir(parents=True, exist_ok=True)
+shutil.copy(here / "Kit/OrcinusKit.h", root / "Kit/OrcinusKit.h")
+shutil.copy(here / "Host/Framework-Info.plist", root / "Kit/Host/Framework-Info.plist")
 print("OrcinusKit is ready to generate")

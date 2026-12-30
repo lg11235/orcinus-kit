@@ -1,0 +1,7 @@
+Frameworks/
+Host.xcodeproj/
+shots/
+crashes/
+build-host/
+*.xcresult
+test.log
