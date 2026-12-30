@@ -22,6 +22,50 @@ final class HostUITests: XCTestCase {
         if app.buttons["Expand sidebar"].exists { tap(app.buttons["Expand sidebar"], 10); sleep(2); shot("again-2-sidebar") }
     }
 
+    @MainActor func testTwoColors() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["Open two colors"].tap()
+        slice(app, "two")
+        tap(app.buttons["Print"], 60)
+        let printed = app.staticTexts["printed"]
+        XCTAssertTrue(printed.waitForExistence(timeout: 90))
+        wait("label BEGINSWITH 'Printed'", printed, 60)
+        print("HOST SAYS \(printed.label)")
+
+        // Another model in the place of the plate asks about it first; then the way back without printing.
+        app.buttons["Open cube"].tap()
+        sleep(12); shot("two-5-another")
+        print("HOST SEES \(app.buttons.allElementsBoundByIndex.map(\.label))")
+        for name in ["Don't save", "Don't Save", "Discard", "No"] where app.buttons[name].exists { app.buttons[name].tap(); break }
+        sleep(12); shot("two-6-another")
+        app.buttons["Back to the app"].tap()
+        XCTAssertTrue(app.buttons["Open cube"].waitForExistence(timeout: 20))
+        sleep(2); shot("two-7-home")
+    }
+
+    @MainActor func testSupports() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["Open table"].tap()
+        XCTAssertTrue(app.buttons["Slice plate"].waitForExistence(timeout: 180))
+        wait("isEnabled == true", app.buttons["Slice plate"], 120)
+        sleep(3); shot("table-1")
+        tap(app.buttons["Expand sidebar"], 20)
+        let support = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Support' AND isHittable == true")).firstMatch
+        XCTAssertTrue(support.waitForExistence(timeout: 20)); support.tap()
+        sleep(2); app.swipeUp(); sleep(2); shot("table-2-support")
+        let on = app.switches.matching(NSPredicate(format: "label CONTAINS 'Enable support'")).firstMatch
+        if on.waitForExistence(timeout: 5) { on.tap() } else { print(app.debugDescription) }
+        sleep(3); shot("table-3-on")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.6)).tap(); sleep(2)
+        tap(app.buttons["Slice plate"], 20)
+        wait("isSelected == true", app.buttons["Preview"], 60)
+        sleep(25); shot("table-4-sliced")
+    }
+
     @MainActor private func slice(_ app: XCUIApplication, _ name: String) {
         let slice = app.buttons["Slice plate"]
         XCTAssertTrue(slice.waitForExistence(timeout: 180))

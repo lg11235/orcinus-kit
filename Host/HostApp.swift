@@ -8,8 +8,9 @@ import SwiftUI
     var body: some Scene {
         WindowGroup {
             VStack(spacing: 20) {
-                Button("Open cube") { open(["cube20"]) }
-                Button("Open cube and table") { open(["cube20", "table"]) }
+                Button("Open cube") { open(["cube20.stl"]) }
+                Button("Open table") { open(["table.stl"]) }
+                Button("Open two colors") { open(["two.3mf"]) }
                 Button("Back to the plate") { open([]) }
                 Text(printed).accessibilityIdentifier("printed")
             }
@@ -26,7 +27,7 @@ import SwiftUI
             do { try FileManager.default.copyItem(at: url, to: copy); printed = "Printed \(url.lastPathComponent)\n" + host.notes.joined(separator: "\n") } catch { printed = "\(error)" }
             host.viewController.dismiss(animated: true)
         }
-        host.open(models.compactMap { Bundle.main.url(forResource: $0, withExtension: "stl") }, printer: "Bambu Lab P1S 0.4 nozzle", model: "Bambu Lab P1S", bed: "Textured PEI Plate", filaments: [
+        host.open(models.compactMap { Bundle.main.url(forResource: $0, withExtension: nil) }, printer: "Bambu Lab P1S 0.4 nozzle", model: "Bambu Lab P1S", bed: "Textured PEI Plate", filaments: [
             OKFilament(preset: "Bambu PLA Matte @BBL P1S 0.4 nozzle", colour: "#1A1A1A"),
             OKFilament(preset: "Bambu PLA Basic @BBL P1S 0.4 nozzle", colour: "#F2F2F2"),
             OKFilament(preset: "Bambu PETG HF @BBL P1S 0.4 nozzle", colour: "#2F6FB0")])

@@ -60,7 +60,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.lg11235.OrcinusKit
         INFOPLIST_FILE: Kit/Host/Framework-Info.plist
-        ORCINUS_SOURCE_URL: "https://github.com/ArtLoz/Orcinus-iOS"
+        ORCINUS_SOURCE_URL: "https://github.com/lg11235/orcinus-kit"
         TARGETED_DEVICE_FAMILY: "1,2"
         OTHER_SWIFT_FLAGS: "$(inherited) -Xcc -DGLES_SILENCE_DEPRECATION"
         DEFINES_MODULE: YES
