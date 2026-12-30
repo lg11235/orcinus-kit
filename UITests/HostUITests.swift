@@ -6,6 +6,7 @@ final class HostUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         app.buttons["Open cube"].tap()
+        forget(app)
         slice(app, "cube")
         tap(app.buttons["Print"], 60)
         let printed = app.staticTexts["printed"]
@@ -76,11 +77,17 @@ final class HostUITests: XCTestCase {
         sleep(1)
         let support = try XCTUnwrap(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Support'")).allElementsBoundByIndex.first { $0.isHittable })
         support.tap()
-        sleep(2); app.swipeUp(); sleep(2); shot("table-2-support")
-        let on = app.switches.matching(NSPredicate(format: "label CONTAINS 'Enable support'")).firstMatch
-        XCTAssertTrue(on.waitForExistence(timeout: 5))
-        for x in [0.95, 0.85, 0.75, 0.5] where on.value as? String != "1" { on.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5)).tap(); sleep(1) }
-        XCTAssertEqual(on.value as? String, "1")
+        // The switch has no label of its own, so it is the one level with the words.
+        let words = app.buttons["Enable support"].firstMatch
+        XCTAssertTrue(words.waitForExistence(timeout: 20))
+        for _ in 1...6 where words.frame.maxY > app.frame.height * 0.8 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.75)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.4))); sleep(2)
+        }
+        shot("table-2-support")
+        func on() -> XCUIElement? { app.switches.allElementsBoundByIndex.first { abs($0.frame.midY - words.frame.midY) < 12 } }
+        let box = try XCTUnwrap(on()).frame, origin = app.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(CGVector(dx: box.midX, dy: box.midY)).tap(); sleep(2)
+        XCTAssertEqual(on()?.value as? String, "1")
         sleep(3); shot("table-3-on")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.6)).tap(); sleep(2)
         tap(app.buttons["Slice plate"], 20)
@@ -90,7 +97,12 @@ final class HostUITests: XCTestCase {
 
     /// The test before this one left its plate unsaved.
     @MainActor private func forget(_ app: XCUIApplication) {
-        if app.staticTexts["Restore"].waitForExistence(timeout: 45) { sleep(2); app.buttons["No"].tap() }
+        let end = Date.now + 150, slice = app.buttons["Slice plate"]
+        while Date.now < end {
+            if app.staticTexts["Restore"].exists { sleep(2); app.buttons["No"].tap(); return }
+            if slice.exists, slice.isEnabled { return }
+            sleep(3)
+        }
     }
     @MainActor private func slice(_ app: XCUIApplication, _ name: String) {
         let slice = app.buttons["Slice plate"]
