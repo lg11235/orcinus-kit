@@ -3,6 +3,7 @@
 import CoreModel
 import CoreUI
 import Domain
+import FeaturePreview
 import SwiftUI
 import UIKit
 
@@ -22,7 +23,8 @@ extension Bundle {
     enum Stage: Equatable { case starting, ready, failed(String) }
     var stage = Stage.starting
     @ObservationIgnored var container: AppContainer?
-    @ObservationIgnored let documents = OpenedDocuments(), phase = ScenePhaseValue()
+    @ObservationIgnored let documents = OpenedDocuments()
+    @ObservationIgnored let phase = ScenePhaseValue()
     @ObservationIgnored let shortcuts = KeyboardShortcuts(resolve: ResolveShortcutUseCase().callAsFunction)
     @ObservationIgnored var close: () -> Void = {}
 }
