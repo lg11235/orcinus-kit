@@ -27,6 +27,7 @@ final class HostUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         app.buttons["Open two colors"].tap()
+        forget(app)
         slice(app, "two")
         tap(app.buttons["Print"], 60)
         let printed = app.staticTexts["printed"]
@@ -50,8 +51,7 @@ final class HostUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         app.buttons["Open table"].tap()
-        // The test before this one left its plate unsaved.
-        if app.staticTexts["Restore"].waitForExistence(timeout: 60) { sleep(2); shot("table-0-restore"); app.buttons["No"].tap() }
+        forget(app)
         XCTAssertTrue(app.buttons["Slice plate"].waitForExistence(timeout: 180))
         wait("isEnabled == true", app.buttons["Slice plate"], 120)
         sleep(3); shot("table-1")
@@ -61,7 +61,9 @@ final class HostUITests: XCTestCase {
         support.tap()
         sleep(2); app.swipeUp(); sleep(2); shot("table-2-support")
         let on = app.switches.matching(NSPredicate(format: "label CONTAINS 'Enable support'")).firstMatch
-        if on.waitForExistence(timeout: 5) { on.tap() } else { print(app.debugDescription) }
+        XCTAssertTrue(on.waitForExistence(timeout: 5))
+        for x in [0.95, 0.85, 0.75, 0.5] where on.value as? String != "1" { on.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5)).tap(); sleep(1) }
+        XCTAssertEqual(on.value as? String, "1")
         sleep(3); shot("table-3-on")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.6)).tap(); sleep(2)
         tap(app.buttons["Slice plate"], 20)
@@ -69,6 +71,10 @@ final class HostUITests: XCTestCase {
         sleep(25); shot("table-4-sliced")
     }
 
+    /// The test before this one left its plate unsaved.
+    @MainActor private func forget(_ app: XCUIApplication) {
+        if app.staticTexts["Restore"].waitForExistence(timeout: 45) { sleep(2); app.buttons["No"].tap() }
+    }
     @MainActor private func slice(_ app: XCUIApplication, _ name: String) {
         let slice = app.buttons["Slice plate"]
         XCTAssertTrue(slice.waitForExistence(timeout: 180))
