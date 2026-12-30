@@ -116,6 +116,11 @@ extension PlateFilamentsUseCase {
 """, encoding="utf-8", newline="\n")
 if "import Foundation" not in s: edit(str(f.relative_to(root)), ("import CoreConcurrency\nimport CoreModel\n", "import CoreConcurrency\nimport CoreModel\nimport Foundation\n"))
 
+# The files an app hands over wait for the answer about a plate that was never saved.
+edit("domain/Sources/plate/ProjectBackup.swift",
+     ("    private let answer = PromptSlot<Bool>()\n", "    private let answer = PromptSlot<Bool>()\n    /// OrcinusKit: whether that is settled, or was never asked.\n    public let settled = Mutex<Bool>(false)\n"),
+     ("            await offerRestore()\n", "            await offerRestore()\n            settled.withLock { $0 = true }\n"))
+
 # Bambu Lab's printers, the filament library and the custom printer's templates; English.
 edit("scripts/copy-orca-resources.py", ("                files.add(os.path.relpath(os.path.join(current, name), resources))\n", """                relative = os.path.relpath(os.path.join(current, name), resources)
                 parts = relative.split(os.sep)

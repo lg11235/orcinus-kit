@@ -50,12 +50,15 @@ final class HostUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         app.buttons["Open table"].tap()
+        // The test before this one left its plate unsaved.
+        if app.staticTexts["Restore"].waitForExistence(timeout: 60) { sleep(2); shot("table-0-restore"); app.buttons["No"].tap() }
         XCTAssertTrue(app.buttons["Slice plate"].waitForExistence(timeout: 180))
         wait("isEnabled == true", app.buttons["Slice plate"], 120)
         sleep(3); shot("table-1")
         tap(app.buttons["Expand sidebar"], 20)
-        let support = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Support' AND isHittable == true")).firstMatch
-        XCTAssertTrue(support.waitForExistence(timeout: 20)); support.tap()
+        sleep(1)
+        let support = try XCTUnwrap(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Support'")).allElementsBoundByIndex.first { $0.isHittable })
+        support.tap()
         sleep(2); app.swipeUp(); sleep(2); shot("table-2-support")
         let on = app.switches.matching(NSPredicate(format: "label CONTAINS 'Enable support'")).firstMatch
         if on.waitForExistence(timeout: 5) { on.tap() } else { print(app.debugDescription) }

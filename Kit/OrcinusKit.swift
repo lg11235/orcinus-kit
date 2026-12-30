@@ -5,6 +5,7 @@ import CoreUI
 import Domain
 import FeaturePreview
 import SwiftUI
+import Synchronization
 import UIKit
 
 extension Bundle {
@@ -79,6 +80,10 @@ extension Bundle {
                 }
                 notes = try await container.hostSet(printer: printer, model: model, bed: bed, filaments: filaments)
                 state.stage = .ready
+                while !container.projectBackup.settled.withLock({ $0 }) { try await Task.sleep(for: .milliseconds(100)) }
+                try await container.hostReady()
+                // The person took back the plate they had: it stays, as it would with no files.
+                if !container.plateRepository.state.value.objects.isEmpty { return }
                 if !files.isEmpty { state.documents.value = files.map { container.documentReference(to: $0) } }
             } catch {
                 state.stage = .failed((error as? HostProblem)?.text ?? error.localizedDescription)
