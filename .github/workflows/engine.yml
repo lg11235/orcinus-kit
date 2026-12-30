@@ -1,0 +1,42 @@
+name: engine
+# Builds OrcaSlicer's full engine from the open-source Orcinus for iOS (https://github.com/ArtLoz/Orcinus-iOS, AGPL-3.0) at a pinned commit.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  ORCINUS: a4f9e8a9baca9b1d8d05ad390c6ab5f738462815   # 0.1.5
+jobs:
+  engine:
+    runs-on: macos-26
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: { platform: [device, simulator] }
+    steps:
+      - name: Get Orcinus and OrcaSlicer at the pinned commits
+        run: |
+          git init -q o && cd o
+          git fetch -q --depth 1 https://github.com/ArtLoz/Orcinus-iOS.git "$ORCINUS" && git checkout -q FETCH_HEAD
+          git submodule update --init --depth 1
+          xcodebuild -version; sysctl -n hw.ncpu hw.memsize
+          brew install -q ninja autoconf automake libtool texinfo || true
+      - name: Dependencies already built
+        id: deps
+        uses: actions/cache/restore@v4
+        with: { path: o/engine/build, key: "orcinus-deps-${{ matrix.platform }}-${{ env.ORCINUS }}" }
+      - name: Build the dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: set -o pipefail; cd o && scripts/engine.sh --stage deps --platform ${{ matrix.platform }} 2>&1 | tail -n 200
+      - uses: actions/cache/save@v4
+        if: steps.deps.outputs.cache-hit != 'true'
+        with: { path: o/engine/build, key: "orcinus-deps-${{ matrix.platform }}-${{ env.ORCINUS }}" }
+      - name: Build the engine
+        run: |
+          cd o && set -o pipefail
+          scripts/engine.sh --stage engine --platform ${{ matrix.platform }} --target OrcaEngine 2>&1 | tail -n 300
+          F=engine/build/engine-ios-${{ matrix.platform }}/OrcaEngine.framework
+          xcrun otool -L $F/OrcaEngine; du -sh $F; find $F | head -50
+          tar czf ../engine-${{ matrix.platform }}.tgz -C "$(dirname $F)" OrcaEngine.framework
+      - uses: actions/upload-artifact@v4
+        with: { name: "engine-${{ matrix.platform }}", path: "engine-${{ matrix.platform }}.tgz", retention-days: 30 }

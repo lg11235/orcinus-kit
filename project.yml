@@ -1,0 +1,105 @@
+name: OrcinusKit
+options:
+  bundleIdPrefix: io.github.lg11235
+  deploymentTarget: { iOS: "18.0" }
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGNING_ALLOWED: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+    GENERATE_INFOPLIST_FILE: YES
+    MARKETING_VERSION: "0.1.5"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  core: { path: core }
+  slicing: { path: slicing }
+  render: { path: render }
+  feature: { path: feature }
+  domain: { path: domain }
+  data: { path: data }
+  storage: { path: storage }
+targets:
+  OrcinusKit:
+    type: framework
+    platform: iOS
+    sources:
+      - path: app/Sources
+      - path: app/Resources
+      - { path: upstream/orca.lock.json, buildPhase: resources }
+      - { path: LICENSE, buildPhase: resources }
+    dependencies:
+      - { package: core, product: CoreModel }
+      - { package: core, product: CoreDesignSystem }
+      - { package: core, product: CoreUI }
+      - { package: core, product: CoreConcurrency }
+      - { package: domain, product: Domain }
+      - { package: data, product: DataNotices }
+      - { package: data, product: DataPlate }
+      - { package: storage, product: StorageAPI }
+      - { package: storage, product: StorageApple }
+      - { package: feature, product: FeatureAbout }
+      - { package: feature, product: FeatureDevice }
+      - { package: feature, product: FeatureHome }
+      - { package: feature, product: FeatureObjectTable }
+      - { package: feature, product: FeaturePreferences }
+      - { package: feature, product: FeaturePrepare }
+      - { package: feature, product: FeaturePreview }
+      - { package: feature, product: FeatureProject }
+      - { package: feature, product: FeatureSettings }
+      - { package: feature, product: FeatureSidebar }
+      - { package: feature, product: FeatureSetup }
+      - { package: slicing, product: SlicingAPI }
+      - { package: slicing, product: SlicingNative }
+      - { package: render, product: RenderScene }
+      - { package: render, product: RenderGCode }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.lg11235.OrcinusKit
+        INFOPLIST_FILE: Kit/Host/Framework-Info.plist
+        ORCINUS_SOURCE_URL: "https://github.com/ArtLoz/Orcinus-iOS"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        OTHER_SWIFT_FLAGS: "$(inherited) -Xcc -DGLES_SILENCE_DEPRECATION"
+        DEFINES_MODULE: YES
+        SWIFT_INSTALL_OBJC_HEADER: YES
+        SKIP_INSTALL: NO
+        LD_RUNPATH_SEARCH_PATHS: ["@executable_path/Frameworks"]
+    postCompileScripts:
+      - name: Copy OrcaSlicer resources
+        basedOnDependencyAnalysis: false
+        script: |
+          out="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/orca"
+          /usr/bin/python3 -I "$SRCROOT/scripts/copy-orca-resources.py" "$SRCROOT/upstream/OrcaSlicer/resources" "$out/resources"
+          /usr/bin/python3 -I "$SRCROOT/scripts/prepare-orca-texts.py" "$SRCROOT/upstream/OrcaSlicer" "$out"
+          find "$out/i18n" -name '*.po' ! -name 'en.po' -delete
+  # An app around the framework as the real one is: it uses the packaged frameworks alone (package.sh).
+  Host:
+    type: application
+    platform: iOS
+    sources:
+      - { path: Kit/Host, excludes: ["*.plist"] }
+    dependencies:
+      - { framework: Kit/Frameworks/OrcinusKit.xcframework, embed: true }
+      - { framework: Kit/Frameworks/OrcaEngine.xcframework, embed: true, link: false }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.lg11235.OrcinusHost
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        OTHER_LDFLAGS: "$(inherited) -Wl,-stack_size,0x800000"
+        ENABLE_DEBUG_DYLIB: NO
+  HostUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Kit/UITests]
+    dependencies: [{ target: Host }]
+    settings:
+      base: { TEST_TARGET_NAME: Host, PRODUCT_BUNDLE_IDENTIFIER: io.github.lg11235.OrcinusHost.uitests }
+schemes:
+  OrcinusKit:
+    build: { targets: { OrcinusKit: all } }
+  Host:
+    build: { targets: { Host: all, HostUITests: [test] } }
+    test: { targets: [HostUITests] }
