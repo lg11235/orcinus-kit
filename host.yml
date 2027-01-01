@@ -24,10 +24,13 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         OTHER_LDFLAGS: "$(inherited) -Wl,-stack_size,0x800000"
         ENABLE_DEBUG_DYLIB: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
     info:
       path: Host/Info.plist
       properties:
         UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         BGTaskSchedulerPermittedIdentifiers: ["$(PRODUCT_BUNDLE_IDENTIFIER).slicing.*"]
   HostUITests:
     type: bundle.ui-testing
@@ -35,7 +38,7 @@ targets:
     sources: [UITests]
     dependencies: [{ target: Host }]
     settings:
-      base: { TEST_TARGET_NAME: Host, PRODUCT_BUNDLE_IDENTIFIER: io.github.lg11235.OrcinusHost.uitests }
+      base: { TARGETED_DEVICE_FAMILY: "1,2", TEST_TARGET_NAME: Host, PRODUCT_BUNDLE_IDENTIFIER: io.github.lg11235.OrcinusHost.uitests }
 schemes:
   Host:
     build: { targets: { Host: all, HostUITests: [test] } }

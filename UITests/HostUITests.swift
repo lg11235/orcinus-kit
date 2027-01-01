@@ -112,6 +112,33 @@ final class HostUITests: XCTestCase {
         sleep(25); shot("table-4-sliced")
     }
 
+    /// On an iPad: the sidebar stands beside the plate in landscape, and the plate survives turning the iPad.
+    @MainActor func testTablet() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        app.launch()
+        app.buttons["Open several"].tap()
+        forget(app)
+        XCTAssertTrue(app.buttons["Slice plate"].waitForExistence(timeout: 180))
+        wait("isEnabled == true", app.buttons["Slice plate"], 120)
+        sleep(3); shot("tablet-1-landscape")
+        print("HOST SEES \(app.buttons.allElementsBoundByIndex.map(\.label))")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(4); shot("tablet-2-portrait")
+        if app.buttons["Expand sidebar"].exists { tap(app.buttons["Expand sidebar"], 10); sleep(2); shot("tablet-3-sidebar"); tap(app.buttons["Collapse sidebar"], 10); sleep(1) }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(4)
+        slice(app, "tablet-slice")
+        tap(app.buttons["Print"], 60)
+        let printed = app.staticTexts["printed"]
+        XCTAssertTrue(printed.waitForExistence(timeout: 90))
+        wait("label BEGINSWITH 'Printed'", printed, 60)
+        print("HOST SAYS \(printed.label)")
+    }
+
     /// The test before this one left its plate unsaved.
     @MainActor private func forget(_ app: XCUIApplication) {
         let end = Date.now + 150, slice = app.buttons["Slice plate"]

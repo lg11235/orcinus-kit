@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       run: { description: "The run of kit", required: true }
+      device: { description: "The start of a simulator's name, such as iPad Air 11", default: "" }
+      test: { description: "One test alone, such as testTablet", default: "" }
 permissions:
   contents: read
   actions: read
@@ -19,7 +21,8 @@ jobs:
           unzip -q OrcinusKit.zip -d Frameworks
           k=$(echo Frameworks/OrcinusKit.xcframework/*/OrcinusKit.framework); rm $k/Headers/*; cp Kit/OrcinusKit.h $k/Headers/
           printf 'framework module OrcinusKit {\n  header "OrcinusKit.h"\n  export *\n}\n' > $k/Modules/module.modulemap
-          ./try.sh
+          ./try.sh "$DEVICE" "$TEST"
+        env: { DEVICE: "${{ inputs.device }}", TEST: "${{ inputs.test }}" }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: "shots\ncrashes", retention-days: 14 }
