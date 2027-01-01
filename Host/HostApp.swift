@@ -10,6 +10,7 @@ import SwiftUI
             VStack(spacing: 20) {
                 Button("Open cube") { open(["cube20.stl"]) }
                 Button("Open table") { open(["table.stl"]) }
+                Button("Open several") { open(["cube20.stl", "cube20.stl", "table.stl", "two.3mf"]) }
                 Button("Open two colors") { open(["two.3mf"]) }
                 Button("Open cube with generic spools") { open(["cube20.stl"], generic: true) }
                 Button("Back to the plate") { open([]) }

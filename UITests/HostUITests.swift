@@ -47,6 +47,23 @@ final class HostUITests: XCTestCase {
         sleep(2); shot("two-7-home")
     }
 
+    /// Several files at once, one of them twice, all end up on one plate.
+    @MainActor func testSeveral() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["Open several"].tap()
+        sleep(25); shot("several-0")
+        print("HOST SEES \(app.buttons.allElementsBoundByIndex.map(\.label)) \(app.staticTexts.allElementsBoundByIndex.map(\.label))")
+        forget(app)
+        slice(app, "several")
+        tap(app.buttons["Print"], 60)
+        let printed = app.staticTexts["printed"]
+        XCTAssertTrue(printed.waitForExistence(timeout: 90))
+        wait("label BEGINSWITH 'Printed'", printed, 60)
+        print("HOST SAYS \(printed.label)")
+    }
+
     @MainActor func testGenericSpools() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
