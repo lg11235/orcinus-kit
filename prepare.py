@@ -34,6 +34,9 @@ cut("app/Sources/OrcinusApplication.swift", "/// The app, as the Android version
 edit("app/Sources/OrcinusApplication.swift", ("(UIApplication.shared as? OrcinusApplication)?.catalog = catalog", "_ = catalog"))
 edit("app/Sources/ContinuedWork.swift", ("(UIApplication.shared as? OrcinusApplication)?.catalog ?? .empty", "OrcaCatalog.empty"))
 
+# The entry point arranges the plate.
+edit("app/Sources/AppContainer.swift", ("    private let placePlateObjects: PlacePlateObjectsUseCase\n", "    let placePlateObjects: PlacePlateObjectsUseCase\n"))
+
 # The framework's own resources. ContinuedWork needs the app's identifier, so it keeps the main bundle.
 for p in ["AppContainer.swift", "Generated/AppStrings.swift", "Generated/SliceNotificationStrings.swift"]:
     f = app / p

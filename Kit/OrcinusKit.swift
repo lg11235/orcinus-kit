@@ -85,6 +85,7 @@ extension Bundle {
                 // The person took back the plate they had: it stays, as it would with no files.
                 if !container.plateRepository.state.value.objects.isEmpty { return }
                 if !files.isEmpty { state.documents.value = files.map { container.documentReference(to: $0) } }
+                if files.count > 1 { try await container.hostArrange() }
             } catch {
                 state.stage = .failed((error as? HostProblem)?.text ?? error.localizedDescription)
             }
@@ -137,6 +138,20 @@ extension AppContainer {
             if ContinuousClock.now > end { throw HostProblem(text: "The slicer did not start in time. Close it and try again.") }
             try await Task.sleep(for: .milliseconds(100))
         }
+    }
+
+    /// Gives each of several models opened together its own place, once all are in. A project among them brings its own places, which can lie on another model.
+    fileprivate func hostArrange() async throws {
+        let end = ContinuousClock.now + .seconds(300)
+        var before = 0, calm = 0
+        while calm < 15 {   // a question about one of the files may be open for a while
+            guard ContinuousClock.now < end else { return }
+            try await Task.sleep(for: .milliseconds(200))
+            let s = plateRepository.state.value, n = s.objects.count
+            calm = n > 1 && n == before && !s.busy && !s.objects.contains(where: { $0.placing }) ? calm + 1 : 0
+            before = n
+        }
+        placePlateObjects(.arrange(PlateManipulation.Arrange(settings: plateRepository.state.value.currentArrangeSettings)))
     }
 
     fileprivate func hostSet(printer: String, model: String, bed: String, filaments: [OKFilament]) async throws -> [String] {
